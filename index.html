@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Australian Flowering Trees — Sortable Species Lookup</title>
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --panel: #ffffff;
+    --ink: #1f2a20;
+    --muted: #5b6b5d;
+    --border: #e0e4dc;
+    --accent: #2f6b3c;
+    --accent-light: #e8f2e9;
+    --amber: #b5772a;
+    --amber-light: #fbeedc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 28px 20px 22px;
+  }
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 1.5rem;
+  }
+  header p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #dcefdf;
+    max-width: 760px;
+  }
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+  .callout {
+    background: var(--accent-light);
+    border: 1px solid #cfe4d1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    font-size: 0.92rem;
+  }
+  .callout strong { color: var(--accent); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+  .controls input[type="text"] {
+    flex: 1 1 220px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  .controls select {
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    background: #fff;
+  }
+  .controls .count {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    font-size: 0.87rem;
+  }
+  thead th {
+    background: #f1f4ef;
+    text-align: left;
+    padding: 10px 10px;
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+  }
+  thead th:hover { background: #e6ece4; }
+  thead th .arrow { font-size: 0.7rem; color: var(--muted); margin-left: 3px; }
+  tbody td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:hover { background: #f7faf6; }
+  tbody tr.hidden { display: none; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+  .badge.native { background: var(--accent-light); color: var(--accent); }
+  .badge.exotic { background: var(--amber-light); color: var(--amber); }
+  .badge.yes { background: #e6f4ea; color: #1e7b34; }
+  .badge.no { background: #f5eaea; color: #a13d3d; }
+  .tablewrap { overflow-x: auto; }
+  section.notes {
+    margin-top: 34px;
+  }
+  section.notes h2 {
+    font-size: 1.1rem;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 6px;
+  }
+  details {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+  }
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  details p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin: 8px 0 2px;
+  }
+  footer {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding: 24px 20px 40px;
+  }
+  footer a { color: var(--accent); }
+  @media (max-width: 640px) {
+    table { font-size: 0.78rem; }
+    thead th, tbody td { padding: 7px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Australian Flowering Trees — Sortable Species Lookup</h1>
+  <p>Filter and sort 24 native and exotic flowering tree species by flower colour, bloom season, climate zone, mature size, evergreen status, root risk, and pot suitability.</p>
+</header>
+
+<main>
+
+  <div class="callout">
+    <strong>Quick reference:</strong> Use the filters below to narrow by climate zone or flower colour, or click any column header to sort. "Root risk" flags species needing extra clearance from structures. "Pot OK" marks species with dwarf/compact cultivars suited to container growing.
+  </div>
+
+  <div class="controls">
+    <input type="text" id="searchBox" placeholder="Search species name…">
+    <select id="filterOrigin">
+      <option value="">All origins</option>
+      <option value="Native">Native</option>
+      <option value="Exotic">Exotic</option>
+    </select>
+    <select id="filterColour">
+      <option value="">All colours</option>
+      <option value="Yellow">Yellow</option>
+      <option value="Red">Red</option>
+      <option value="Orange">Orange</option>
+      <option value="White">White</option>
+      <option value="Pink">Pink</option>
+      <option value="Purple">Purple</option>
+      <option value="Mixed">Mixed</option>
+    </select>
+    <select id="filterClimate">
+      <option value="">All climate zones</option>
+      <option value="Tropical">Tropical</option>
+      <option value="Subtropical">Subtropical</option>
+      <option value="Warm Temperate">Warm Temperate</option>
+      <option value="Cool Temperate">Cool Temperate</option>
+      <option value="Mediterranean/Dry">Mediterranean/Dry</option>
+    </select>
+    <select id="filterSeason">
+      <option value="">All seasons</option>
+      <option value="Spring">Spring</option>
+      <option value="Summer">Summer</option>
+      <option value="Autumn">Autumn</option>
+      <option value="Winter">Winter</option>
+    </select>
+    <span class="count" id="rowCount"></span>
+  </div>
+
+  <div class="tablewrap">
+  <table id="treeTable">
+    <thead>
+      <tr>
+        <th data-key="name" data-type="text">Species <span class="arrow"></span></th>
+        <th data-key="origin" data-type="text">Origin <span class="arrow"></span></th>
+        <th data-key="colour" data-type="text">Flower Colour <span class="arrow"></span></th>
+        <th data-key="season" data-type="text">Bloom Season <span class="arrow"></span></th>
+        <th data-key="climate" data-type="text">Climate Zone <span class="arrow"></span></th>
+        <th data-key="minHeight" data-type="num">Height (m) <span class="arrow"></span></th>
+        <th data-key="evergreen" data-type="text">Evergreen <span class="arrow"></span></th>
+        <th data-key="growth" data-type="text">Growth Rate <span class="arrow"></span></th>
+        <th data-key="rootRisk" data-type="text">Root Risk <span class="arrow"></span></th>
+        <th data-key="pot" data-type="text">Pot OK <span class="arrow"></span></th>
+        <th data-key="use" data-type="text">Best Use</th>
+      </tr>
+    </thead>
+    <tbody id="treeBody">
+    </tbody>
+  </table>
+  </div>
+
+  <section class="notes">
+    <h2>FAQ</h2>
+
+    <details>
+      <summary>How was "Root Risk" determined?</summary>
+      <p>Species are flagged High where mature root systems commonly cause structural or pipe damage close to buildings (e.g. Poinciana, mature Jacaranda, large Gum Trees). Low-risk species are generally suited to planting near paving and foundations, though the standard rule of thumb — plant at least as far from structures as the tree's mature height — still applies to every entry.</p>
+    </details>
+
+    <details>
+      <summary>Why do some species appear at more than one size?</summary>
+      <p>Height ranges reflect natural variation across cultivars and growing conditions. Where a dwarf cultivar exists (e.g. Dwarf Crepe Myrtle, Magnolia Teddy Bear), it is listed as a separate row so pot suitability and mature height stay accurate for each version.</p>
+    </details>
+
+    <details>
+      <summary>What does "Pot OK" actually mean here?</summary>
+      <p>A "Yes" means dwarf or compact cultivars of that species are commonly grown successfully in containers with a free-draining, low-phosphorus mix (for natives) and consistent watering. It does not mean every cultivar of that species is container-safe.</p>
+    </details>
+
+    <details>
+      <summary>Which species double as hedging or screening plants?</summary>
+      <p>Filter by "Best Use" containing Screening/Hedge — this includes Bottlebrush, Lilly Pilly, Lemon Myrtle, Photinia, Pittosporum Silver Sheen, Ficus Hillii Flash, Blueberry Ash, and Leptospermum.</p>
+    </details>
+  </section>
+
+</main>
+
+<footer>
+  Species data compiled from and expanded on this guide: <a href="https://leafyheaven.com.au/flowering-trees-australia/" target="_blank" rel="noopener">Flowering Trees Australia: Best Species Guide</a>
+</footer>
+
+<script>
+const data = [
+  {name:"Wattle (Acacia spp.)", origin:"Native", colour:"Yellow", season:"Spring", climate:"Mediterranean/Dry", minHeight:2, maxHeight:15, evergreen:"Yes", growth:"Fast", rootRisk:"Low", pot:"No", use:"Wildlife, feature tree"},
+  {name:"Grevillea 'Moonlight'", origin:"Native", colour:"Yellow", season:"Year-round", climate:"Warm Temperate", minHeight:4, maxHeight:6, evergreen:"Yes", growth:"Moderate", rootRisk:"Low", pot:"Yes", use:"Bird attraction, feature"},
+  {name:"Native Frangipani (Hymenosporum flavum)", origin:"Native", colour:"Yellow", season:"Spring", climate:"Subtropical", minHeight:10, maxHeight:20, evergreen:"Yes", growth:"Moderate", rootRisk:"Low", pot:"No", use:"Feature, fragrance"},
+  {name:"Bottlebrush (Callistemon/Melaleuca)", origin:"Native", colour:"Red", season:"Spring–Autumn", climate:"Warm Temperate", minHeight:2, maxHeight:8, evergreen:"Yes", growth:"Fast", rootRisk:"Low", pot:"Yes", use:"Hedge, screening, wildlife"},
+  {name:"Illawarra Flame Tree (Brachychiton acerifolius)", origin:"Native", colour:"Red", season:"Summer", climate:"Tropical", minHeight:15, maxHeight:35, evergreen:"No", growth:"Moderate", rootRisk:"Moderate", pot:"No", use:"Feature, shade"},
+  {name:"Silky Oak (Grevillea robusta)", origin:"Native", colour:"Orange", season:"Spring", climate:"Warm Temperate", minHeight:18, maxHeight:35, evergreen:"Yes", growth:"Fast", rootRisk:"Moderate", pot:"No", use:"Canopy, shade"},
+  {name:"Lemon Myrtle (Backhousia citriodora)", origin:"Native", colour:"White", season:"Summer", climate:"Subtropical", minHeight:3, maxHeight:8, evergreen:"Yes", growth:"Moderate", rootRisk:"Low", pot:"No", use:"Screening, fragrance"},
+  {name:"Lilly Pilly (Syzygium spp.)", origin:"Native", colour:"White", season:"Summer", climate:"Warm Temperate", minHeight:3, maxHeight:8, evergreen:"Yes", growth:"Fast", rootRisk:"Low", pot:"No", use:"Hedge, screening"},
+  {name:"Ivory Curl Tree (Buckinghamia celsissima)", origin:"Native", colour:"White", season:"Summer", climate:"Tropical", minHeight:8, maxHeight:15, evergreen:"Yes", growth:"Moderate", rootRisk:"Low", pot:"No", use:"Feature tree"},
+  {name:"Blueberry Ash (Elaeocarpus reticulatus)", origin:"Native", colour:"Pink", season:"Spring–Summer", climate:"Warm Temperate", minHeight:3, maxHeight:8, evergreen:"Yes", growth:"Moderate", rootRisk:"Low", pot:"No", use:"Narrow screening"},
+  {name:"Tibouchina (Princess Flower)", origin:"Exotic", colour:"Purple", season:"Autumn", climate:"Subtropical", minHeight:2, maxHeight:5, evergreen:"No", growth:"Fast", rootRisk:"Low", pot:"Yes", use:"Feature, colour"},
+  {name:"Jacaranda", origin:"Exotic", colour:"Purple", season:"Spring–Summer", climate:"Warm Temperate", minHeight:8, maxHeight:15, evergreen:"No", growth:"Moderate", rootRisk:"High", pot:"No", use:"Shade, streetscape"},
+  {name:"Magnolia grandiflora", origin:"Exotic", colour:"White", season:"Spring–Summer", climate:"Subtropical", minHeight:10, maxHeight:20, evergreen:"Yes", growth:"Slow", rootRisk:"Low", pot:"No", use:"Shade, feature"},
+  {name:"Crepe Myrtle", origin:"Exotic", colour:"Mixed", season:"Summer–Autumn", climate:"Warm Temperate", minHeight:3, maxHeight:10, evergreen:"No", growth:"Fast", rootRisk:"Low", pot:"No", use:"Feature, screening"},
+  {name:"Dwarf Crepe Myrtle", origin:"Exotic", colour:"Mixed", season:"Summer–Autumn", climate:"Warm Temperate", minHeight:1, maxHeight:2, evergreen:"No", growth:"Fast", rootRisk:"Low", pot:"Yes", use:"Pots, small gardens"},
+  {name:"Cherry Blossom", origin:"Exotic", colour:"Pink", season:"Spring", climate:"Cool Temperate", minHeight:3, maxHeight:10, evergreen:"No", growth:"Moderate", rootRisk:"Low", pot:"No", use:"Feature, seasonal display"},
+  {name:"Dwarf Cherry Blossom", origin:"Exotic", colour:"Pink", season:"Spring", climate:"Cool Temperate", minHeight:1.5, maxHeight:2.5, evergreen:"No", growth:"Moderate", rootRisk:"Low", pot:"Yes", use:"Pots, containers"},
+  {name:"Flowering Ash", origin:"Exotic", colour:"White", season:"Spring", climate:"Cool Temperate", minHeight:5, maxHeight:12, evergreen:"No", growth:"Moderate", rootRisk:"Moderate", pot:"No", use:"Shade, streetscape"},
+  {name:"Poinciana", origin:"Exotic", colour:"Red", season:"Summer", climate:"Tropical", minHeight:8, maxHeight:15, evergreen:"No", growth:"Fast", rootRisk:"High", pot:"No", use:"Shade, feature"},
+  {name:"Magnolia Teddy Bear", origin:"Exotic", colour:"White", season:"Spring–Summer", climate:"Warm Temperate", minHeight:4, maxHeight:8, evergreen:"Yes", growth:"Slow", rootRisk:"Low", pot:"Yes (early stage)", use:"Screening, hedge"},
+  {name:"Camellia", origin:"Exotic", colour:"Pink", season:"Winter", climate:"Cool Temperate", minHeight:2, maxHeight:6, evergreen:"Yes", growth:"Slow", rootRisk:"Low", pot:"Yes", use:"Screening, feature"},
+  {name:"Photinia (P. fraseri 'Robusta')", origin:"Exotic", colour:"White", season:"Spring", climate:"Warm Temperate", minHeight:3, maxHeight:5, evergreen:"Yes", growth:"Fast", rootRisk:"Low", pot:"No", use:"Hedge, colour contrast"},
+  {name:"Pittosporum 'Silver Sheen'", origin:"Exotic", colour:"White", season:"Spring", climate:"Warm Temperate", minHeight:5, maxHeight:8, evergreen:"Yes", growth:"Moderate", rootRisk:"Low", pot:"No", use:"Tall hedge, privacy"},
+  {name:"Leptospermum (Tea Tree)", origin:"Native", colour:"White", season:"Spring", climate:"Warm Temperate", minHeight:2, maxHeight:5, evergreen:"Yes", growth:"Fast", rootRisk:"Low", pot:"Yes", use:"Narrow screening"},
+];
+
+const tbody = document.getElementById('treeBody');
+const rowCount = document.getElementById('rowCount');
+
+function heightLabel(row){
+  return row.minHeight === row.maxHeight ? `${row.minHeight}` : `${row.minHeight}–${row.maxHeight}`;
+}
+
+function render(rows){
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.name}</td>
+      <td><span class="badge ${r.origin==='Native'?'native':'exotic'}">${r.origin}</span></td>
+      <td>${r.colour}</td>
+      <td>${r.season}</td>
+      <td>${r.climate}</td>
+      <td>${heightLabel(r)}</td>
+      <td><span class="badge ${r.evergreen==='Yes'?'yes':'no'}">${r.evergreen}</span></td>
+      <td>${r.growth}</td>
+      <td>${r.rootRisk}</td>
+      <td>${r.pot}</td>
+      <td>${r.use}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  rowCount.textContent = `${rows.length} of ${data.length} species`;
+}
+
+function applyFilters(){
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  const origin = document.getElementById('filterOrigin').value;
+  const colour = document.getElementById('filterColour').value;
+  const climate = document.getElementById('filterClimate').value;
+  const season = document.getElementById('filterSeason').value;
+
+  let rows = data.filter(r =>
+    r.name.toLowerCase().includes(q) &&
+    (!origin || r.origin === origin) &&
+    (!colour || r.colour === colour) &&
+    (!climate || r.climate === climate) &&
+    (!season || r.season.includes(season))
+  );
+  render(rows);
+}
+
+['searchBox','filterOrigin','filterColour','filterClimate','filterSeason'].forEach(id => {
+  document.getElementById(id).addEventListener('input', applyFilters);
+  document.getElementById(id).addEventListener('change', applyFilters);
+});
+
+// Sorting
+let sortState = {key:null, dir:1};
+document.querySelectorAll('thead th').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key;
+    const type = th.dataset.type;
+    sortState.dir = (sortState.key === key) ? -sortState.dir : 1;
+    sortState.key = key;
+    document.querySelectorAll('thead .arrow').forEach(a => a.textContent = '');
+    th.querySelector('.arrow').textContent = sortState.dir === 1 ? '▲' : '▼';
+
+    data.sort((a,b) => {
+      let va = a[key], vb = b[key];
+      if (type === 'num') { va = Number(va); vb = Number(vb); }
+      else { va = String(va).toLowerCase(); vb = String(vb).toLowerCase(); }
+      if (va < vb) return -1 * sortState.dir;
+      if (va > vb) return 1 * sortState.dir;
+      return 0;
+    });
+    applyFilters();
+  });
+});
+
+render(data);
+</script>
+
+</body>
+</html>
